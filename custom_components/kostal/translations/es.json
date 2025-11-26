@@ -4,14 +4,21 @@
     "step": {
       "user": {
         "data": {
-          "host": "Dirección ip del inversor",
-          "password": "Contraseña ip del inversor",
-          "username": "Usuario ip del inversor"
+          "host": "Dirección IP o URL del inversor",
+          "password": "Contraseña del inversor (requerida para PIKO 5.5)",
+          "username": "Usuario del inversor (requerido para PIKO 5.5, generalmente 'pvserver')",
+          "inverter_model": "Modelo de inversor",
+          "name": "Nombre para este inversor",
+          "monitored_conditions": "Sensores a monitorear"
         }
       }
     },
     "error": {
-      "host_exists": "Este host ya está configurado"
+      "host_exists": "Este host ya está configurado",
+      "could_not_connect": "No se puede conectar al inversor",
+      "invalid_response": "Respuesta inválida del inversor",
+      "username_required": "El usuario es requerido para PIKO 5.5",
+      "unknown_model": "Modelo de inversor desconocido"
     },
     "abort": {
       "host_exists": "Este host ya está configurado"

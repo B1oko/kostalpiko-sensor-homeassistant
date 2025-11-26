@@ -3,9 +3,6 @@
 
 import logging
 
-from kostalpyko.kostalpyko import Piko
-
-
 from homeassistant.const import (
     CONF_USERNAME,
     CONF_PASSWORD,
@@ -17,18 +14,34 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.util import Throttle
 
 
-from .const import SENSOR_TYPES, MIN_TIME_BETWEEN_UPDATES, DOMAIN
+from .const import (
+    SENSOR_TYPES,
+    MIN_TIME_BETWEEN_UPDATES,
+    DOMAIN,
+    CONF_INVERTER_MODEL,
+    DEFAULT_INVERTER_MODEL,
+)
+from .parser import create_parser
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Add an Kostal piko entry."""
-    # Add the needed sensors to hass
-    piko = Piko(
-        entry.data[CONF_HOST], entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD]
-    )
-    data = PikoData(piko, hass)
+    # Get model from entry data (default to PIKO 5.5 for backward compatibility)
+    model = entry.data.get(CONF_INVERTER_MODEL, DEFAULT_INVERTER_MODEL)
+    host = entry.data[CONF_HOST]
+    username = entry.data.get(CONF_USERNAME)
+    password = entry.data.get(CONF_PASSWORD)
+
+    # Create appropriate parser
+    try:
+        parser = create_parser(model, host, username, password)
+    except ValueError as err:
+        _LOGGER.error("Error creating parser: %s", err)
+        return
+
+    data = PikoData(parser, hass)
 
     entities = []
 
@@ -93,8 +106,13 @@ class PikoInverter(Entity):
         self.piko.update()
         data = self.piko.data
         ba_data = self.piko.ba_data
-        self.serial_number = self.piko.info[0]
-        self.model = self.piko.info[1]
+        # Safely get info
+        if self.piko.info and len(self.piko.info) >= 2:
+            self.serial_number = self.piko.info[0]
+            self.model = self.piko.info[1]
+        else:
+            self.serial_number = "unknown"
+            self.model = "Unknown"
         if ba_data is not None:
             if self.type == "solar_generator_power":
                 if len(ba_data) > 1:
@@ -226,9 +244,9 @@ class PikoInverter(Entity):
 class PikoData(Entity):
     """Representation of a Piko inverter."""
 
-    def __init__(self, piko, hass):
+    def __init__(self, parser, hass):
         """Initialize the data object."""
-        self.piko = piko
+        self.parser = parser
         self.hass = hass
         self.data = []
         self.ba_data = []
@@ -238,14 +256,12 @@ class PikoData(Entity):
     @Throttle(MIN_TIME_BETWEEN_UPDATES)
     def update(self):
         """Update inverter data."""
-        # pylint: disable=protected-access
-        self.data = self.piko._get_raw_content()
-        self.ba_data = self.piko._get_content_of_own_consumption()
+        self.data = self.parser.get_raw_content()
+        self.ba_data = self.parser.get_content_of_own_consumption()
         _LOGGER.debug(self.data)
         _LOGGER.debug(self.ba_data)
 
     def info_update(self):
         """Update inverter info."""
-        # pylint: disable=protected-access
-        self.info = self.piko._get_info()
+        self.info = self.parser.get_info()
         _LOGGER.debug(self.info)

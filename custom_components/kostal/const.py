@@ -14,6 +14,39 @@ DEFAULT_NAME = "Kostal piko"
 
 MIN_TIME_BETWEEN_UPDATES = timedelta(seconds=30)
 
+# Inverter model configuration
+CONF_INVERTER_MODEL = "inverter_model"
+
+# Supported inverter models
+INVERTER_MODEL_PIKO_55 = "piko_5.5"
+INVERTER_MODEL_PIKO_36_MP_PLUS = "piko_3.6-1_mp_plus"
+
+INVERTER_MODELS = {
+    INVERTER_MODEL_PIKO_55: "PIKO 5.5",
+    INVERTER_MODEL_PIKO_36_MP_PLUS: "PIKO 3.6-1 MP plus",
+}
+
+# Default model (for backward compatibility)
+DEFAULT_INVERTER_MODEL = INVERTER_MODEL_PIKO_55
+
+# XML field mapping for PIKO 3.6-1 MP plus
+# Maps XML Measurement Type attributes to sensor data indices
+XML_MEASUREMENT_MAP = {
+    "AC_Voltage": "ac_voltage",
+    "AC_Current": "ac_current",
+    "AC_Power": "ac_power",
+    "AC_Power_fast": "ac_power_fast",
+    "AC_Frequency": "ac_frequency",
+    "DC_Voltage": "dc_voltage",
+    "DC_Current": "dc_current",
+    "LINK_Voltage": "link_voltage",
+    "GridPower": "grid_power",
+    "GridConsumedPower": "grid_consumed_power",
+    "GridInjectedPower": "grid_injected_power",
+    "OwnConsumedPower": "own_consumed_power",
+    "Derating": "derating",
+}
+
 SENSOR_TYPES = {
     "solar_generator_power": ["Solar generator power", POWER_WATT, "mdi:solar-power"],
     "consumption_phase_1": ["Consumption phase 1", POWER_WATT, "mdi:power-socket-eu"],

@@ -4,14 +4,21 @@
     "step": {
       "user": {
         "data": {
-          "host": "The ip address of this inverter",
-          "password": "The password for the inverter",
-          "username": "The username for the inverter"
+          "host": "IP address or URL of the inverter",
+          "password": "Password for the inverter (required for PIKO 5.5)",
+          "username": "Username for the inverter (required for PIKO 5.5, usually 'pvserver')",
+          "inverter_model": "Inverter model",
+          "name": "Name for this inverter",
+          "monitored_conditions": "Sensors to monitor"
         }
       }
     },
     "error": {
-      "host_exists": "This host is already configured"
+      "host_exists": "This host is already configured",
+      "could_not_connect": "Unable to connect to the inverter",
+      "invalid_response": "Invalid response from inverter",
+      "username_required": "Username is required for PIKO 5.5",
+      "unknown_model": "Unknown inverter model"
     },
     "abort": {
       "host_exists": "This host is already configured"
